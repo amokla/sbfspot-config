@@ -1347,23 +1347,25 @@ do_install()
     [ "$mqtt_enabled" -eq 1 ] && mqtt_arg=" -mqtt"
 
     # launch script for daydata (every 5 minutes)
+    # timeout prevents zombie processes when Bluetooth connections hang indefinitely
     local daydata="$dir_program/daydata"
     {
         echo "#!/bin/bash"
         echo "#"
         echo "log=$dir_logs/${Plantname}_\$(date '+%Y%m%d').log"
-        echo "$dir_program/SBFspot $p_daydata$mqtt_arg -cfg$dir_config/$sbfspotcfg \$1 \$2 \$3 \$4 \$5 &>>\$log"
+        echo "timeout 120 $dir_program/SBFspot $p_daydata$mqtt_arg -cfg$dir_config/$sbfspotcfg \$1 \$2 \$3 \$4 \$5 &>>\$log"
     } >"$daydata"
 
     chmod +x "$daydata"
 
     # launch script for monthdata (once a day)
+    # timeout prevents zombie processes when Bluetooth connections hang indefinitely
     local monthdata="$dir_program/monthdata"
     {
         echo "#!/bin/bash"
         echo "#"
         echo "log=$dir_logs/${Plantname}_\$(date '+%Y%m').log"
-        echo "$dir_program/SBFspot $p_monthdata -cfg$dir_config/$sbfspotcfg \$1 \$2 \$3 \$4 \$5 &>>\$log"
+        echo "timeout 120 $dir_program/SBFspot $p_monthdata -cfg$dir_config/$sbfspotcfg \$1 \$2 \$3 \$4 \$5 &>>\$log"
     } >"$monthdata"
 
     chmod +x "$monthdata"
